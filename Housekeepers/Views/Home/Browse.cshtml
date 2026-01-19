@@ -1,0 +1,389 @@
+﻿@model IEnumerable<Housekeepers.Models.Housekeeper>
+
+@{
+    ViewData["Title"] = "Browse Housekeepers";
+}
+
+<section class="browse-hero">
+    <div class="browse-hero-content">
+        <h1>Find Your Perfect Housekeeper</h1>
+        <p>Browse reliable housekeepers in your area</p>
+    </div>
+</section>
+
+<section class="browse-section" id="search">
+    <div class="browse-container">
+        <!-- Search and Filter Section -->
+        <div class="search-filter-section">
+            <form id="searchForm" method="get" asp-action="Browse" class="search-filter-form">
+                <div class="search-bar">
+                    <input type="text"
+                           name="search"
+                           id="searchInput"
+                           placeholder="Search by location..."
+                           value="@ViewBag.SearchTerm"
+                           class="search-input" />
+                    <button type="submit" class="search-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Search
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="serviceTypeFilter">Service Type</label>
+                        <select name="serviceType" id="serviceTypeFilter" class="filter-select">
+                            <option value="">All Services</option>
+                            <option value="Housekeeper" selected="@(ViewBag.ServiceType == "Housekeeper")">Housekeeper</option>
+                            <option value="Gardener" selected="@(ViewBag.ServiceType == "Gardener")">Gardener</option>
+                            <option value="Livestock Carer" selected="@(ViewBag.ServiceType == "Livestock Carer")">Livestock Carer</option>
+                            <option value="General Helper" selected="@(ViewBag.ServiceType == "General Helper")">General Helper</option>
+                            <option value="Nanny" selected="@(ViewBag.ServiceType == "Nanny")">Nanny</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="availabilityFilter">Availability</label>
+                        <select name="isAvailable" id="availabilityFilter" class="filter-select">
+                            <option value="">All</option>
+                            <option value="true" selected="@(ViewBag.IsAvailable == "true")">Available</option>
+                            <option value="false" selected="@(ViewBag.IsAvailable == "false")">Not Available</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="clearFilters" class="clear-filters-btn">Clear Filters</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Count -->
+        <div class="results-info">
+            <p>
+                @if (Model != null && Model.Any())
+                {
+                    <p><strong>@Model.Count()</strong>
+                    housekeeper(s) found </p>
+                }
+                else
+                {
+                    <strong>No housekeepers found</strong>
+                }
+            </p>
+        </div>
+
+        <!-- Housekeepers Grid -->
+        <div class="housekeepers-grid">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var housekeeper in Model)
+                {
+                    <div class="housekeeper-card">
+                        <div class="card-header-horizontal">
+                            <div class="profile-section">
+                                <div class="profile-image-wrapper">
+                                    <img src="@housekeeper.ProfilePhotoUrl"
+                                         alt="@housekeeper.FullName"
+                                         class="profile-image-small @(housekeeper.IsAvailable ? "available-border" : "")"
+                                         onerror="this.src='/images/default-avatar.png'" />
+                                    @if (housekeeper.IsAvailable)
+                                    {
+                                        <span class="status-dot"></span>
+                                    }
+                                </div>
+                                <div class="profile-info">
+                                    <h3 class="housekeeper-name-inline">@housekeeper.FullName</h3>
+                                    <p class="service-type-inline">@housekeeper.ServiceType</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="housekeeper-meta">
+                                <span class="meta-item">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                    @housekeeper.Location
+                                </span>
+                                <span class="meta-item">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M8 2v4"></path>
+                                        <path d="M16 2v4"></path>
+                                        <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                                        <path d="M3 10h18"></path>
+                                    </svg>
+                                    Age: @housekeeper.Age
+                                </span>
+                            </div>
+
+                            <p class="housekeeper-description">
+                                @if (housekeeper.Description.Length > 100)
+                                {
+                                    <span>@housekeeper.Description.Substring(0, 90)...</span>
+                                    <a href="#" class="read-more-link" data-housekeeper-id="@housekeeper.HousekeeperID">Read more</a>
+                                }
+                                else
+                                {
+                                    @housekeeper.Description
+                                }
+                            </p>
+                        </div>
+
+                        <div class="card-footer">
+                            @if (housekeeper.OnWhatsApp)
+                            {
+                                <a href="https://wa.me/@housekeeper.PhoneNumber.Replace("+", "").Replace(" ", "").Replace("-", "").Replace("(", "").Replace(")", "")"
+                                   target="_blank"
+                                   class="contact-btn whatsapp-btn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z"></path>
+                                    </svg>
+                                    WhatsApp
+                                </a>
+                                <a href="tel:@housekeeper.PhoneNumber" class="contact-btn call-btn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                    </svg>
+                                    Call
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="tel:@housekeeper.PhoneNumber" class="contact-btn call-btn full-width">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                    </svg>
+                                    Call
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="no-results">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <h3>No housekeepers found</h3>
+                    <p>Try adjusting your search or filters</p>
+                    <button type="button" id="clearFiltersNoResults" class="btn-primary">Clear All Filters</button>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works" id="how-it-works">
+    <h2>How It Works</h2>
+    <p>
+        Getting help for your home is simple and free!
+    </p>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>Search & Browse</h3>
+            <p>
+                Find reliable housekeepers in your area with detailed profiles and reviews.Filter by service type, location and availability.
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>Connect Directly</h3>
+            <p>
+                Contact housekeepers directly and schedule services. No middleman, no fees.
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>Get Help at Home</h3>
+            <p>
+                Build long-term relationships with trusted professional housekeepers and have your home needs satisfied.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="cta-content">
+        <h2>Ready To Make A Connection?</h2>
+        <p>
+            Whether you're looking for help or offering your skills, join our community today.
+        </p>
+
+        <div class="cta-buttons">
+            <a href="#search" class="btn-primary">Find a Housekeeper</a>
+            <a href="#" class="btn-secondary" id="openRegisterModalCTA">Register as Housekeeper</a>
+        </div>
+    </div>
+</section>
+
+<!-- Profile Detail Modal -->
+<div id="profileModal" class="modal">
+    <div class="modal-content profile-modal-content">
+        <div class="modal-header">
+            <h2 id="modalHousekeeperName"></h2>
+            <span class="modal-close" id="closeProfileModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="profile-modal-header">
+                <div class="profile-modal-image-wrapper">
+                    <img id="modalProfileImage" src="" alt="" class="profile-modal-image" />
+                    <span id="modalStatusDot" class="status-dot-large"></span>
+                </div>
+                <div class="profile-modal-info">
+                    <p class="modal-service-type" id="modalServiceType"></p>
+                    <div class="modal-meta">
+                        <span class="modal-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span id="modalLocation"></span>
+                        </span>
+                        <span class="modal-meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 2v4"></path>
+                                <path d="M16 2v4"></path>
+                                <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                                <path d="M3 10h18"></path>
+                            </svg>
+                            <span id="modalAge"></span>
+                        </span>
+                        <span class="modal-meta-item" id="modalWhatsAppIndicator" style="display: none;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9z"></path>
+                            </svg>
+                            <span>WhatsApp Available</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-modal-description">
+                <h3>About</h3>
+                <p id="modalDescription"></p>
+            </div>
+
+            <div class="profile-modal-contact">
+                <h3>Contact Information</h3>
+                <p><strong>Phone:</strong> <span id="modalPhone"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Clear filters functionality
+            const clearFiltersBtn = document.getElementById('clearFilters');
+            const clearFiltersNoResults = document.getElementById('clearFiltersNoResults');
+
+            function clearAllFilters() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('locationFilter').value = '';
+                document.getElementById('serviceTypeFilter').selectedIndex = 0;
+                document.getElementById('availabilityFilter').selectedIndex = 0;
+                document.getElementById('searchForm').submit();
+            }
+
+            if (clearFiltersBtn) {
+                clearFiltersBtn.addEventListener('click', clearAllFilters);
+            }
+
+            if (clearFiltersNoResults) {
+                clearFiltersNoResults.addEventListener('click', clearAllFilters);
+            }
+
+            // Auto-submit on filter change
+            const filterSelects = document.querySelectorAll('.filter-select');
+            filterSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    document.getElementById('searchForm').submit();
+                });
+            });
+
+            // Profile Modal functionality
+            const profileModal = document.getElementById('profileModal');
+            const closeProfileModal = document.getElementById('closeProfileModal');
+            const readMoreLinks = document.querySelectorAll('.read-more-link');
+
+            // Housekeeper data embedded in page
+            const housekeepersData = @Html.Raw(Json.Serialize(Model));
+
+            readMoreLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const housekeeperId = parseInt(this.getAttribute('data-housekeeper-id'));
+                    const housekeeper = housekeepersData.find(h => h.housekeeperID === housekeeperId);
+
+                    if (housekeeper) {
+                        // Populate modal
+                        document.getElementById('modalHousekeeperName').textContent = housekeeper.fullName;
+                        document.getElementById('modalProfileImage').src = housekeeper.profilePhotoUrl;
+                        document.getElementById('modalProfileImage').alt = housekeeper.fullName;
+                        document.getElementById('modalServiceType').textContent = housekeeper.serviceType;
+                        document.getElementById('modalLocation').textContent = housekeeper.location;
+                        document.getElementById('modalAge').textContent = 'Age: ' + housekeeper.age;
+                        document.getElementById('modalDescription').textContent = housekeeper.description;
+                        document.getElementById('modalPhone').textContent = housekeeper.phoneNumber;
+
+                        // Show/hide WhatsApp indicator
+                        const whatsAppIndicator = document.getElementById('modalWhatsAppIndicator');
+                        if (housekeeper.onWhatsApp) {
+                            whatsAppIndicator.style.display = 'flex';
+                        } else {
+                            whatsAppIndicator.style.display = 'none';
+                        }
+
+                        // Show/hide status dot
+                        const statusDot = document.getElementById('modalStatusDot');
+                        if (housekeeper.isAvailable) {
+                            statusDot.style.display = 'block';
+                        } else {
+                            statusDot.style.display = 'none';
+                        }
+
+                        // Show modal
+                        profileModal.classList.add('show');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+
+            // Close modal
+            if (closeProfileModal) {
+                closeProfileModal.addEventListener('click', function() {
+                    profileModal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                });
+            }
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === profileModal) {
+                    profileModal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Close modal on ESC key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && profileModal.classList.contains('show')) {
+                    profileModal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+    </script>
+}

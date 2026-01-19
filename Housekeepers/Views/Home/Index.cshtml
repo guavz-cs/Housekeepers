@@ -1,0 +1,100 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    var registerDto = ViewBag.RegisterDto as Housekeepers.DTOs.HousekeeperRegistrationDto ?? new Housekeepers.DTOs.HousekeeperRegistrationDto();
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success success-message">
+        @TempData["SuccessMessage"]
+        <button type="button" class="close-alert">&times;</button>
+    </div>
+}
+
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Find Trusted Household Workers For Your Home</h1>
+        <p>
+            Browse and connect with housekeepers, gardeners, livestock carers, and more. <br /> All in one place. No fees, no middlemen! 
+        </p>
+
+        <div class="hero-action">
+            <form method="post" class="hero-form">
+                <select name="serviceType" id="serviceTypeFilter" >
+                    <option value="">All Services</option>
+                    <option value="Housekeeper" selected="@(ViewBag.ServiceType == "Housekeeper")">Housekeeper</option>
+                    <option value="Gardener" selected="@(ViewBag.ServiceType == "Gardener")">Gardener</option>
+                    <option value="Livestock Carer" selected="@(ViewBag.ServiceType == "Livestock Carer")">Livestock Carer</option>
+                    <option value="General Helper" selected="@(ViewBag.ServiceType == "General Helper")">General Helper</option>
+                    <option value="Nanny" selected="@(ViewBag.ServiceType == "Nanny")">Nanny</option>
+                </select>
+
+                <input id="locationInput"
+                       class="location-autocomplete"
+                       name="location"
+                       type="text"
+                       placeholder="Search by location"
+                       autocomplete="off"
+                       required />
+
+                <ul id="locationResults" class="location-results"></ul>
+
+                <input name="available" type="text" hidden/>
+
+                <button type="submit" class="hero-search">Search</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works" id="how-it-works">
+    <h2>How It Works</h2>
+    <p>
+        Getting help for your home is simple and free!
+    </p>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>Search & Browse</h3>
+            <p>
+                Find reliable housekeepers in your area with detailed profiles and reviews.Filter by service type, location and availability.
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>Connect Directly</h3>
+            <p>
+                Contact housekeepers directly and schedule services. No middleman, no fees.
+            </p>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>Get Help at Home</h3>
+            <p>
+                Build long-term relationships with trusted professional housekeepers and have your home needs satisfied.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="cta-content">
+        <h2>Ready To Make A Connection?</h2>
+        <p>
+            Whether you're looking for help or offering your skills, join our community today.
+        </p>
+
+        <div class="cta-buttons">
+            <a asp-controller="Home" asp-action="Browse" class="btn-primary">Find a Housekeeper</a>
+            <a href="#" class="btn-secondary" id="openRegisterModalCTA">Register as Housekeeper</a>
+        </div>
+    </div>
+</section>
+
+
+
+

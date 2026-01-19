@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Housekeepers</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Housekeepers.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="/">Housekeepers</a>
+            </div>
+
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="navbar" id="navbar">
+                <ul class="nav-links">
+                    <li><a asp-controller="Home" asp-action="Browse">Browse Housekeepers</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                </ul>
+
+                <div class="nav-button">
+                    <a href="#" id="openRegisterModal">Become a Housekeeper</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer>
+        &copy; @DateTime.Now.Year Housekeepers. All Rights Reserved.
+    </footer>
+
+    @{
+        var modalDto = ViewBag.RegisterDto as Housekeepers.DTOs.HousekeeperRegistrationDto ?? new Housekeepers.DTOs.HousekeeperRegistrationDto();
+    }
+    @await Html.PartialAsync("_RegisterModal", modalDto)
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
